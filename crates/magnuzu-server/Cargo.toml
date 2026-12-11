@@ -14,6 +14,7 @@ path = "src/main.rs"
 [features]
 metal = ["dep:magnuzu-metal", "magnuzu-metal/metal"]
 cuda = ["dep:magnuzu-cuda", "magnuzu-cuda/cuda"]
+amd = ["dep:magnuzu-amd", "magnuzu-amd/rocm"]
 vulkan = ["magnuzu-core/vulkan"]
 
 [dependencies]
@@ -24,6 +25,7 @@ http-body-util.workspace = true
 hyper.workspace = true
 hyper-util.workspace = true
 magnuzu-core.workspace = true
+magnuzu-amd = { workspace = true, optional = true }
 magnuzu-cuda = { workspace = true, optional = true }
 magnuzu-metal = { workspace = true, optional = true }
 serde.workspace = true

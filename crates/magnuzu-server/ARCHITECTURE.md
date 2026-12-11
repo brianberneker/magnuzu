@@ -48,7 +48,7 @@ Serde types for requests, model listings, error bodies, and SSE chunks. The chun
 
 ## Feature wiring
 
-`metal`, `cuda`, and `vulkan` features forward to the backend crates. The server references `magnuzu_metal` and `magnuzu_cuda` through `use ... as _` when those features are on, which links them without using their symbols. `vulkan` only changes what `select_backend` can return.
+`metal`, `cuda`, `amd`, and `vulkan` features forward to the backend crates. The server references `magnuzu_metal`, `magnuzu_cuda`, and `magnuzu_amd` through `use ... as _` when those features are on, which links them without using their symbols. `amd` enables `magnuzu-amd/rocm`, which lets `select_backend` return `AmdRocm`. `vulkan` only changes what `select_backend` can return.
 
 ## Testing
 

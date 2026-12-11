@@ -1,6 +1,8 @@
 mod openai_schema;
 mod transport;
 
+#[cfg(feature = "amd")]
+use magnuzu_amd as _;
 #[cfg(feature = "cuda")]
 use magnuzu_cuda as _;
 #[cfg(feature = "metal")]

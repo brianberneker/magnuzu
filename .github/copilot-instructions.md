@@ -2,9 +2,9 @@
 
 Magnuzu is a 100% pure-Rust, hardware-gated hybrid inference engine for sparse MoE and hybrid linear-attention models. Every change must obey these guardrails. See `ARCHITECTURE.md` for the full design.
 
-1. **Pure Rust workspace.** Do not add Zig, CMake, Python bindings, Node/Bun wrappers, or C++ runtime frameworks. The only non-Rust sources allowed are `.metal` shaders (compiled with `xcrun metal` in `crates/magnuzu-metal/build.rs`) and `.cu` kernels (compiled to `.ptx` with `nvcc` in `crates/magnuzu-cuda/build.rs`).
+1. **Pure Rust workspace.** Do not add Zig, CMake, Python bindings, Node/Bun wrappers, or C++ runtime frameworks. The only non-Rust sources allowed are `.metal` shaders (compiled with `xcrun metal` in `crates/magnuzu-metal/build.rs`), `.cu` kernels (compiled to `.ptx` with `nvcc` in `crates/magnuzu-cuda/build.rs`), and `.hip` kernels (compiled to per-target `.hsaco` code objects with `hipcc --genco` in `crates/magnuzu-amd/build.rs`, once that build script lands).
 
-2. **Intersectional design, no monolith.** Keep the crate boundaries: `magnuzu-core` (zero-GPU logic), `magnuzu-residency` (slot arena, tiering, contracts), `magnuzu-io` (direct/mmap I/O, format parsers), `magnuzu-metal`, `magnuzu-cuda`, `magnuzu-server`. Collapse the RAM tier to zero when `unified_memory == true`. Do not add `sm_120`-only gates that exclude `sm_86` or `sm_89`.
+2. **Intersectional design, no monolith.** Keep the crate boundaries: `magnuzu-core` (zero-GPU logic), `magnuzu-residency` (slot arena, tiering, contracts), `magnuzu-io` (direct/mmap I/O, format parsers), `magnuzu-metal`, `magnuzu-cuda`, `magnuzu-amd`, `magnuzu-server`. Collapse the RAM tier to zero when `unified_memory == true`. Do not add `sm_120`-only gates that exclude `sm_86` or `sm_89`.
 
 3. **Hardware-gated execution.** Backend and tier selection happens only in `magnuzu_core::select_backend(&HardwareProfile)`. New backends implement `ExecutionBackend` and must be reachable through that selection, not hard-coded at call sites.
 

@@ -8,7 +8,8 @@
 magnuzu-core  <--  magnuzu-residency  <--  magnuzu-metal
       ^                                <--  magnuzu-cuda
       |                                <--  magnuzu-server
-magnuzu-core  <--------------------------  magnuzu-server
+      +-------------------------------  magnuzu-amd
+      +-------------------------------  magnuzu-server
 ```
 
 ## Components
@@ -23,8 +24,11 @@ Selection rules:
 |---|---|---|
 | Apple vendor, unified memory | `UzuMetal` | `UnifiedTwoTier` |
 | NVIDIA `(8,6)` / `(8,9)` / `(12,0)` or `(12,1)` | `CudaAmpere` / `CudaAda` / `CudaBlackwell` | `DiscreteThreeTier` |
+| AMD `gfx1030` / `gfx1100` / `gfx90a` / `gfx942`, with the `rocm` feature | `AmdRocm` | `DiscreteThreeTier` |
 | Other NVIDIA, AMD, Intel | `VulkanMagnitude` if the `vulkan` feature is on, else `CpuReference` | by `unified_memory` |
 | Everything else | `CpuReference` | by `unified_memory` |
+
+The AMD row requires the `rocm` feature and a `GfxArch` in `SUPPORTED_GFX`. `HardwareProfile::probe()` fills `gfx_arch` from `rocminfo` and VRAM from `rocm-smi`. Both are unavailable on hosts without ROCm, so the profile falls back to the other rows.
 
 `TierPolicy` follows the `unified_memory` flag. This is what lets the residency crate collapse the RAM tier.
 

@@ -12,7 +12,7 @@ magnuzu serve --model /path/to/model
 magnuzu serve --model /path/to/model --http 127.0.0.1:8080 --no-socket
 
 # Optional features
-cargo build -p magnuzu-server --features metal   # or cuda, vulkan
+cargo build -p magnuzu-server --features metal   # or cuda, amd, vulkan
 ```
 
 Query the socket:

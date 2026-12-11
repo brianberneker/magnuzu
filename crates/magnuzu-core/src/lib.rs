@@ -11,4 +11,6 @@ pub mod hardware;
 pub mod speculative;
 
 pub use backend::{BackendError, BackendResult, ExecutionBackend};
-pub use hardware::{select_backend, BackendKind, GpuVendor, HardwareProfile, TierPolicy};
+pub use hardware::{
+    select_backend, BackendKind, GfxArch, GpuVendor, HardwareProfile, TierPolicy, SUPPORTED_GFX,
+};
