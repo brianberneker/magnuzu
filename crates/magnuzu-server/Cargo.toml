@@ -1,0 +1,31 @@
+[package]
+name = "magnuzu-server"
+description = "Dual-transport OpenAI-compatible server: Unix Domain Socket / Named Pipe plus optional TCP HTTP."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "magnuzu"
+path = "src/main.rs"
+
+[features]
+metal = ["dep:magnuzu-metal", "magnuzu-metal/metal"]
+cuda = ["dep:magnuzu-cuda", "magnuzu-cuda/cuda"]
+vulkan = ["magnuzu-core/vulkan"]
+
+[dependencies]
+anyhow.workspace = true
+bytes.workspace = true
+clap.workspace = true
+http-body-util.workspace = true
+hyper.workspace = true
+hyper-util.workspace = true
+magnuzu-core.workspace = true
+magnuzu-cuda = { workspace = true, optional = true }
+magnuzu-metal = { workspace = true, optional = true }
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
