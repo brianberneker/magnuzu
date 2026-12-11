@@ -6,6 +6,7 @@ members = [
     "crates/magnuzu-io",
     "crates/magnuzu-metal",
     "crates/magnuzu-cuda",
+    "crates/magnuzu-amd",
     "crates/magnuzu-server",
 ]
 
@@ -21,6 +22,7 @@ magnuzu-core = { path = "crates/magnuzu-core", version = "0.1.0" }
 magnuzu-residency = { path = "crates/magnuzu-residency", version = "0.1.0" }
 magnuzu-metal = { path = "crates/magnuzu-metal", version = "0.1.0" }
 magnuzu-cuda = { path = "crates/magnuzu-cuda", version = "0.1.0" }
+magnuzu-amd = { path = "crates/magnuzu-amd", version = "0.1.0" }
 
 anyhow = "1"
 bytes = "1"

@@ -22,7 +22,7 @@ Magnuzu is a pure-Rust workspace with zero Zig, Python, or C++ runtime glue. It 
 
 ## 3. Workspace Crate Architecture
 
-Magnuzu is organized into six Rust crates with strict dependency boundaries. (Earlier planning described five; the workspace contains six, with `magnuzu-server` as the binary.) Each crate has its own `README.md` and `ARCHITECTURE.md`:
+Magnuzu is organized into seven Rust crates with strict dependency boundaries. (Earlier planning described five; the workspace contains seven, with `magnuzu-server` as the binary.) Each crate has its own `README.md` and `ARCHITECTURE.md`:
 
 | Crate | Docs |
 |---|---|
@@ -31,6 +31,7 @@ Magnuzu is organized into six Rust crates with strict dependency boundaries. (Ea
 | `magnuzu-io` | [README](crates/magnuzu-io/README.md) · [ARCHITECTURE](crates/magnuzu-io/ARCHITECTURE.md) |
 | `magnuzu-metal` | [README](crates/magnuzu-metal/README.md) · [ARCHITECTURE](crates/magnuzu-metal/ARCHITECTURE.md) |
 | `magnuzu-cuda` | [README](crates/magnuzu-cuda/README.md) · [ARCHITECTURE](crates/magnuzu-cuda/ARCHITECTURE.md) |
+| `magnuzu-amd` | [README](crates/magnuzu-amd/README.md) · [ARCHITECTURE](crates/magnuzu-amd/ARCHITECTURE.md) |
 | `magnuzu-server` | [README](crates/magnuzu-server/README.md) · [ARCHITECTURE](crates/magnuzu-server/ARCHITECTURE.md) |
 
 ```
@@ -48,6 +49,8 @@ magnuzu/
 │   │                           #   and the flat MTLCommandBuffer ring (planned).
 │   ├── magnuzu-cuda/           # NVIDIA backend: build.rs multi-arch PTX (sm_86, sm_89, sm_120),
 │   │                           #   CUDA VMM plan (cuMemCreate/cuMemMap pending).
+│   ├── magnuzu-amd/            # AMD backend (stub, `rocm` feature): ROCm target validation for RDNA2/3 and
+│   │                           #   CDNA2/3 (gfx1030, gfx1100, gfx90a, gfx942); no kernels or runtime yet.
 │   └── magnuzu-server/         # Dual-transport IPC server: OpenAI-compatible JSON/SSE over local sockets
 │                               #   (Unix Domain Socket / Windows Named Pipe) and optional TCP HTTP (--http).
 ```
@@ -62,7 +65,8 @@ At startup, `magnuzu-core::hardware::HardwareProfile::probe()` inspects the GPU 
 | **Apple Silicon (32 GB+)** (e.g., M3/M4/M5 Pro/Max) | `UzuMetal` | ~3.5 GB | 100% of MoE experts resident (~14–18 GB) | Engram-only mmap (or full resident if ≥48 GB). Zero expert disk I/O during decode. |
 | **NVIDIA 8–12 GB discrete** (RTX 3060/3070/4060/4070) | `CudaAmpere` (sm_86) or `CudaAda` (sm_89) | ~3.4–3.8 GB VRAM | ~3.8–7.2 GB VRAM: CUDA VMM (`cuMemMap`) 2 MB page ring buffer | 3-tier: 11.5 GB Engram plus warm experts pinned in host RAM (`cudaHostAlloc`), streamed via async DMA; spills to io_uring/OVERLAPPED NVMe if RAM ≤ 16 GB. |
 | **NVIDIA 24 GB+ workstation** (RTX 3090 sm_86, 4090 sm_89, 5090 / PRO 6000 sm_120) | `CudaAmpere` / `CudaAda` / `CudaBlackwell` | ~3.8–4.5 GB VRAM | 100% of MoE experts resident in VRAM (~12–18 GB at 3.0–4.0 bpw FITQ) | Engram-only host RAM (`cudaHostAlloc`): 16 rows (~32 KB) gathered per token over PCIe (~1 µs); zero expert swapping. |
-| **AMD / Intel / fallback** | `VulkanMagnitude` (with the `vulkan` feature), otherwise `CpuReference` | Magnitude seismic SPIR-V kernels | Sparse Vulkan buffer arena | 3-tier VRAM -> RAM -> NVMe marginal-value planner. |
+| **AMD RDNA2/3 or CDNA2/3** (gfx1030, gfx1100, gfx90a, gfx942) | `AmdRocm` (with the `rocm` feature; stub, dispatch returns `Unimplemented`); otherwise `VulkanMagnitude` (with `vulkan`), else `CpuReference` | Discrete: `DiscreteThreeTier` | Planned: VRAM expert arena | 3-tier VRAM -> RAM -> NVMe marginal-value planner. |
+| **Intel / other AMD / fallback** | `VulkanMagnitude` (with the `vulkan` feature), otherwise `CpuReference` | Magnitude seismic SPIR-V kernels | Sparse Vulkan buffer arena | 3-tier VRAM -> RAM -> NVMe marginal-value planner. |
 
 ### Multi-Arch NVIDIA Kernel Strategy (magnuzu-cuda)
 
@@ -71,6 +75,28 @@ So that legacy Ampere cards (RTX 3090, sm_86) and Ada cards (sm_89) can run akto
 * `fitq_trellis_gemv.cu`: replaces Blackwell tcgen05 with Ampere/Ada `mma.sync.aligned.m16n8k16` (FP16) tensor-core instructions. The r4096 Fast Walsh-Hadamard Transform runs in warp shuffles (`__shfl_xor_sync`) and shared memory.
 * `gdn_recurrence.cu`: replaces Blackwell TMA bulk loads with `cp.async.ca.shared.global`, and reads and writes `fp8_scaled` linear states (native FP8 on sm_89+, `__nv_fp8_e4m3` conversion intrinsics on sm_86).
 * `dflash2_tree_verify.cu`: standard FP16 `mma.sync` tree-attention verification, portable across sm_86, sm_89, and sm_120.
+
+### AMD ROCm target strategy (magnuzu-amd)
+
+`select_backend` chooses `AmdRocm` only when the `rocm` feature is on and the probed `gfx` target is in `SUPPORTED_GFX`. The probe reads the target from `rocminfo` (skipping the `gfx000` CPU agent) and the VRAM total from `rocm-smi --showmeminfo vram`. `GfxArch::parse` turns the name into `{ major, minor, stepping }`, and `GfxArch::name()` rebuilds it, so code objects are named `<kernel>_<gfx>.hsaco`.
+
+| Target | Family | Backend |
+|---|---|---|
+| `gfx1030` | RDNA2 | `AmdRocm` |
+| `gfx1100` | RDNA3 | `AmdRocm` |
+| `gfx90a` | CDNA2 | `AmdRocm` |
+| `gfx942` | CDNA3 | `AmdRocm` |
+| Other `gfx` targets (e.g. RDNA1 `gfx1010`) | none | Vulkan or CPU reference |
+
+**Decision: HIP C++ (`.hip`) kernels, compiled per target with `hipcc --genco --offload-arch=<gfx>` into `.hsaco` code objects, one per `SUPPORTED_GFX` entry, and loaded at runtime through the HIP driver API via FFI.** HIP is ROCm's native compiler. It is the AMD path that reaches the matrix units the CUDA kernels rely on: MFMA on CDNA2/3 and WMMA on RDNA3. Vulkan with SPIR-V (`VulkanMagnitude`) stays the broad-compatibility fallback for AMD GPUs outside the ROCm list and for Windows, where ROCm support is more limited.
+
+Rejected alternatives:
+
+* **Vulkan/SPIR-V as primary:** a generic compute path with less direct control over the matrix units, so a lower peak on the supported targets.
+* **OpenCL:** no ROCm-first tuning path.
+* **Triton:** Python, which guardrail 1 excludes.
+
+Guardrail 1 is amended to allow `.hip` sources. `magnuzu-amd` still has no `build.rs` and no kernel files until the kernels land.
 
 ## 5. Dual-Transport OpenAI-Compatible IPC (magnuzu-server)
 
@@ -95,4 +121,6 @@ Both transports route through the same `serve_connection` and router.
 
 Implemented and tested: the hardware probe and backend selection, the host suffix matcher and draft-tree builder, the Engram hash and gather, the context cache and router, the expert arena and tier planner, the checked execution contracts (with proptest), the GGUF and Safetensors header parsers, the mmap table, the dual-transport server (routes, CLI validation, and HTTP over an in-memory stream), and the Metal and CUDA build scripts.
 
-Not yet implemented: model loading, the FITQ format, all kernels (Metal `.metal` and CUDA `.cu` files are compile-checked stubs), uncached direct I/O (`F_NOCACHE`, `O_DIRECT`, io_uring, `FILE_FLAG_NO_BUFFERING`), the CUDA VMM mapping, the `cudarc` runtime, SSE streaming, and generation in the `ExecutionBackend` implementations (these return `BackendError::Unimplemented`).
+Also implemented as a stub: AMD ROCm target parsing and probing (`GfxArch`, `rocminfo` and `rocm-smi` parsers), `select_backend` gating for the `rocm` feature, and `magnuzu-amd` target validation.
+
+Not yet implemented: model loading, the FITQ format, all kernels (Metal `.metal` and CUDA `.cu` files are compile-checked stubs; there are no AMD kernels yet), uncached direct I/O (`F_NOCACHE`, `O_DIRECT`, io_uring, `FILE_FLAG_NO_BUFFERING`), the CUDA VMM mapping, the `cudarc` runtime, SSE streaming, and generation in the `ExecutionBackend` implementations (these return `BackendError::Unimplemented`).

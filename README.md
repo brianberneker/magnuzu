@@ -17,7 +17,7 @@ Most local inference engines force a trade-off:
 
 **Magnuzu aims to bridge both in a single, zero-dependency Rust binary:**
 
-1. **Automatic hardware gating.** Probes the GPU (Apple Silicon Metal, NVIDIA Ampere `sm_86`, Ada `sm_89`, Blackwell `sm_120`, or Vulkan), VRAM or unified memory, and system RAM at startup, then picks the memory tiers and backend.
+1. **Automatic hardware gating.** Probes the GPU (Apple Silicon Metal, NVIDIA Ampere `sm_86`, Ada `sm_89`, Blackwell `sm_120`, AMD ROCm `gfx1030` / `gfx1100` / `gfx90a` / `gfx942`, or Vulkan), VRAM or unified memory, and system RAM at startup, then picks the memory tiers and backend.
 2. **Zero-waste memory tiering.**
    * **16 GB MacBook (unified memory):** Collapses the RAM tier to zero. Cold experts stream from NVMe (`F_NOCACHE`) into `MTLResourceStorageModeShared` arena slots, and Engram n-gram rows are gathered on the CPU.
    * **8–12 GB discrete GPUs:** Uses CUDA Virtual Memory Management (`cuMemMap`) as an expert arena backed by page-locked host RAM (`cudaHostAlloc`) and async PCIe DMA.
@@ -39,7 +39,7 @@ Most local inference engines force a trade-off:
 
 ### Build from source
 
-Requires Rust 1.85+. Building with `--features cuda` also needs the NVIDIA CUDA Toolkit (`nvcc`) to compile the `sm_86` / `sm_89` / `sm_120` PTX.
+Requires Rust 1.85+. Building with `--features cuda` also needs the NVIDIA CUDA Toolkit (`nvcc`) to compile the `sm_86` / `sm_89` / `sm_120` PTX. Building with `--features amd` selects the ROCm backend on supported AMD GPUs; it does not need ROCm at build time, because the backend is a stub for now.
 
 ```bash
 # macOS (Apple Silicon Metal; requires Xcode command-line tools for xcrun metal)
@@ -47,6 +47,9 @@ cargo build --release --features metal
 
 # Linux / Windows (NVIDIA CUDA)
 cargo build --release --features cuda
+
+# Linux (AMD ROCm: RDNA2/3 and CDNA2/3; detected through rocminfo and rocm-smi at runtime)
+cargo build --release --features amd
 
 # Cross-platform Vulkan fallback
 cargo build --release --features vulkan
@@ -112,12 +115,12 @@ At least one transport must be enabled.
 
 ## Architecture Overview
 
-Magnuzu is a lean 6-crate Rust workspace. See [ARCHITECTURE.md](ARCHITECTURE.md) for the full design.
+Magnuzu is a lean 7-crate Rust workspace. See [ARCHITECTURE.md](ARCHITECTURE.md) for the full design.
 
 * **[magnuzu-core](crates/magnuzu-core/ARCHITECTURE.md):** Hardware probe, `ExecutionBackend` trait, host suffix matcher and draft-tree builder, Engram gatherer, and context cache.
 * **[magnuzu-residency](crates/magnuzu-residency/ARCHITECTURE.md):** Expert slot arena, marginal-value tier planner (with unified-memory collapse), and checked execution contracts.
 * **[magnuzu-io](crates/magnuzu-io/ARCHITECTURE.md):** Positional reads, mmap-backed Engram tables, and GGUF / Safetensors header parsers.
-* **[magnuzu-metal](crates/magnuzu-metal/ARCHITECTURE.md)** and **[magnuzu-cuda](crates/magnuzu-cuda/ARCHITECTURE.md):** Hardware-gated backends. Shaders and kernels are compiled by their `build.rs` scripts when their features are on.
+* **[magnuzu-metal](crates/magnuzu-metal/ARCHITECTURE.md)**, **[magnuzu-cuda](crates/magnuzu-cuda/ARCHITECTURE.md)**, and **[magnuzu-amd](crates/magnuzu-amd/ARCHITECTURE.md):** Hardware-gated backends. Metal shaders and CUDA kernels are compiled by their `build.rs` scripts when their features are on. The AMD backend is a stub: target validation only, no kernels yet.
 * **[magnuzu-server](crates/magnuzu-server/ARCHITECTURE.md):** Dual-transport OpenAI-compatible server (Unix Domain Socket or Named Pipe, plus optional TCP HTTP).
 
 Each crate also has a `README.md` covering its usage, modules, and behavior.
