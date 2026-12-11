@@ -22,7 +22,16 @@ Magnuzu is a pure-Rust workspace with zero Zig, Python, or C++ runtime glue. It 
 
 ## 3. Workspace Crate Architecture
 
-Magnuzu is organized into six Rust crates with strict dependency boundaries. (Earlier planning described five; the workspace contains six, with `magnuzu-server` as the binary.)
+Magnuzu is organized into six Rust crates with strict dependency boundaries. (Earlier planning described five; the workspace contains six, with `magnuzu-server` as the binary.) Each crate has its own `README.md` and `ARCHITECTURE.md`:
+
+| Crate | Docs |
+|---|---|
+| `magnuzu-core` | [README](crates/magnuzu-core/README.md) · [ARCHITECTURE](crates/magnuzu-core/ARCHITECTURE.md) |
+| `magnuzu-residency` | [README](crates/magnuzu-residency/README.md) · [ARCHITECTURE](crates/magnuzu-residency/ARCHITECTURE.md) |
+| `magnuzu-io` | [README](crates/magnuzu-io/README.md) · [ARCHITECTURE](crates/magnuzu-io/ARCHITECTURE.md) |
+| `magnuzu-metal` | [README](crates/magnuzu-metal/README.md) · [ARCHITECTURE](crates/magnuzu-metal/ARCHITECTURE.md) |
+| `magnuzu-cuda` | [README](crates/magnuzu-cuda/README.md) · [ARCHITECTURE](crates/magnuzu-cuda/ARCHITECTURE.md) |
+| `magnuzu-server` | [README](crates/magnuzu-server/README.md) · [ARCHITECTURE](crates/magnuzu-server/ARCHITECTURE.md) |
 
 ```
 magnuzu/
