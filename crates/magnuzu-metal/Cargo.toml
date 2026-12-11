@@ -1,0 +1,16 @@
+[package]
+name = "magnuzu-metal"
+description = "Apple Silicon backend: Metal shaders and a StorageModeShared expert arena."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+build = "build.rs"
+
+[features]
+metal = []
+
+[dependencies]
+magnuzu-core.workspace = true
+magnuzu-residency.workspace = true

@@ -1,0 +1,11 @@
+[package]
+name = "magnuzu-io"
+description = "Uncached direct storage reads, read-only mmap Engram tables, and model format header parsers."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+memmap2.workspace = true

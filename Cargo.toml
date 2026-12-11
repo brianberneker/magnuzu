@@ -1,0 +1,35 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/magnuzu-core",
+    "crates/magnuzu-residency",
+    "crates/magnuzu-io",
+    "crates/magnuzu-metal",
+    "crates/magnuzu-cuda",
+    "crates/magnuzu-server",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+license = "Apache-2.0 OR MIT"
+repository = "https://github.com/brianberneker/magnuzu"
+
+[workspace.dependencies]
+magnuzu-core = { path = "crates/magnuzu-core", version = "0.1.0" }
+magnuzu-residency = { path = "crates/magnuzu-residency", version = "0.1.0" }
+magnuzu-metal = { path = "crates/magnuzu-metal", version = "0.1.0" }
+magnuzu-cuda = { path = "crates/magnuzu-cuda", version = "0.1.0" }
+
+anyhow = "1"
+bytes = "1"
+clap = { version = "4", features = ["derive"] }
+http-body-util = "0.1"
+hyper = { version = "1", features = ["server", "http1"] }
+hyper-util = { version = "0.1", features = ["tokio"] }
+memmap2 = "0.9"
+proptest = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt", "rt-multi-thread", "net", "macros", "io-util"] }

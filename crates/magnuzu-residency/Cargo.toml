@@ -1,0 +1,11 @@
+[package]
+name = "magnuzu-residency"
+description = "Expert slot arena, three-tier planner with unified-memory collapse, and checked execution contracts."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true

@@ -1,0 +1,16 @@
+[package]
+name = "magnuzu-cuda"
+description = "NVIDIA backend: multi-arch PTX (sm_86, sm_89, sm_120) and CUDA VMM expert arena."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+build = "build.rs"
+
+[features]
+cuda = []
+
+[dependencies]
+magnuzu-core.workspace = true
+magnuzu-residency.workspace = true

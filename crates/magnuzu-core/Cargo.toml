@@ -1,0 +1,11 @@
+[package]
+name = "magnuzu-core"
+description = "Zero-GPU domain logic for Magnuzu: hardware gating, backend trait, speculative decoding, Engram gather, context cache."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[features]
+vulkan = []
