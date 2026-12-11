@@ -114,11 +114,13 @@ At least one transport must be enabled.
 
 Magnuzu is a lean 6-crate Rust workspace. See [ARCHITECTURE.md](ARCHITECTURE.md) for the full design.
 
-* **magnuzu-core:** Hardware probe, `ExecutionBackend` trait, host suffix matcher and draft-tree builder, Engram gatherer, and context cache.
-* **magnuzu-residency:** Expert slot arena, marginal-value tier planner (with unified-memory collapse), and checked execution contracts.
-* **magnuzu-io:** Positional reads, mmap-backed Engram tables, and GGUF / Safetensors header parsers.
-* **magnuzu-metal** and **magnuzu-cuda:** Hardware-gated backends. Shaders and kernels are compiled by their `build.rs` scripts when their features are on.
-* **magnuzu-server:** Dual-transport OpenAI-compatible server (Unix Domain Socket or Named Pipe, plus optional TCP HTTP).
+* **[magnuzu-core](crates/magnuzu-core/ARCHITECTURE.md):** Hardware probe, `ExecutionBackend` trait, host suffix matcher and draft-tree builder, Engram gatherer, and context cache.
+* **[magnuzu-residency](crates/magnuzu-residency/ARCHITECTURE.md):** Expert slot arena, marginal-value tier planner (with unified-memory collapse), and checked execution contracts.
+* **[magnuzu-io](crates/magnuzu-io/ARCHITECTURE.md):** Positional reads, mmap-backed Engram tables, and GGUF / Safetensors header parsers.
+* **[magnuzu-metal](crates/magnuzu-metal/ARCHITECTURE.md)** and **[magnuzu-cuda](crates/magnuzu-cuda/ARCHITECTURE.md):** Hardware-gated backends. Shaders and kernels are compiled by their `build.rs` scripts when their features are on.
+* **[magnuzu-server](crates/magnuzu-server/ARCHITECTURE.md):** Dual-transport OpenAI-compatible server (Unix Domain Socket or Named Pipe, plus optional TCP HTTP).
+
+Each crate also has a `README.md` covering its usage, modules, and behavior.
 
 Run `cargo test --workspace` to exercise the current implementation.
 
